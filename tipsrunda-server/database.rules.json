@@ -7,7 +7,7 @@
         "meta": {
           ".read": "auth != null",
           ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || ((data.child('owner').val() === auth.uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === data.child('owner').val()) && newData.child('owner').val() === data.child('owner').val()) || ((root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('players').child(root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val()).exists()) && data.child('started').val() === true && newData.child('started').val() === true && newData.child('owner').val() === data.child('owner').val() && ((newData.child('round').val() === data.child('round').val() && newData.child('revealed').val() === true) || (data.child('revealed').val() === true && newData.child('round').val() === data.child('round').val() + 1 && newData.child('revealed').val() === false))) || (data.exists() && data.child('started').val() === false && newData.child('started').val() === false && newData.child('owner').val() === auth.uid && newData.child('round').val() === data.child('round').val() && newData.child('revealed').val() === data.child('revealed').val() && newData.child('revealedAt').val() === data.child('revealedAt').val()))",
-          ".validate": "newData.hasChildren(['owner','started','round','revealed','revealedAt']) && newData.child('owner').isString() && newData.child('started').isBoolean() && newData.child('round').isNumber() && newData.child('round').val() >= 0 && newData.child('round').val() <= 8 && newData.child('revealed').isBoolean() && newData.child('revealedAt').isNumber() && (!newData.child('manualOpen').exists() || newData.child('manualOpen').isBoolean())"
+          ".validate": "newData.hasChildren(['owner','started','round','revealed','revealedAt']) && newData.child('owner').isString() && newData.child('started').isBoolean() && newData.child('round').isNumber() && newData.child('round').val() >= 0 && newData.child('round').val() <= 11 && newData.child('revealed').isBoolean() && newData.child('revealedAt').isNumber() && (!newData.child('manualOpen').exists() || newData.child('manualOpen').isBoolean())"
         },
         "players": {
           ".read": "auth != null && root.child('games').child($room).child('meta').exists()",
@@ -36,10 +36,10 @@
           }
         },
         "final": {
-          ".read": "auth != null && ((root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').exists()) || root.child('games').child($room).child('meta').child('owner').val() === auth.uid) && root.child('games').child($room).child('meta').child('round').val() >= 8",
+          ".read": "auth != null && ((root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').exists()) || root.child('games').child($room).child('meta').child('owner').val() === auth.uid) && root.child('games').child($room).child('meta').child('round').val() >= 11",
           "$uid": {
-            ".write": "auth != null && (auth.uid === $uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === $uid) && !data.exists() && root.child('games').child($room).child('players').child($uid).exists() && root.child('games').child($room).child('meta').child('round').val() >= 8 && root.child('games').child($room).child('meta').child('revealedAt').val() > 0 && now < root.child('games').child($room).child('meta').child('revealedAt').val() + 120000",
-            ".validate": "newData.val() === 'UTFÄRDEN'"
+            ".write": "auth != null && (auth.uid === $uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === $uid) && !data.exists() && root.child('games').child($room).child('players').child($uid).exists() && root.child('games').child($room).child('meta').child('round').val() >= 11 && root.child('games').child($room).child('meta').child('revealedAt').val() > 0 && now < root.child('games').child($room).child('meta').child('revealedAt').val() + 120000",
+            ".validate": "newData.val() === 'JULPROMENAD'"
           }
         },
         "revealed": {
