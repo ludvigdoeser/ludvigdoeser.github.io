@@ -6,7 +6,7 @@
       "$room": {
         "meta": {
           ".read": "auth != null",
-          ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && newData.child('owner').val() === auth.uid) || (root.child('games').child($room).child('players').child(auth.uid).exists() && data.child('started').val() === true && newData.child('started').val() === true && newData.child('owner').val() === data.child('owner').val() && ((newData.child('round').val() === data.child('round').val() && newData.child('revealed').val() === true) || (data.child('revealed').val() === true && newData.child('round').val() === data.child('round').val() + 1 && newData.child('revealed').val() === false))) || (data.exists() && data.child('started').val() === false && newData.child('started').val() === false && newData.child('owner').val() === auth.uid && newData.child('round').val() === data.child('round').val() && newData.child('revealed').val() === data.child('revealed').val() && newData.child('revealedAt').val() === data.child('revealedAt').val()))",
+          ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || ((data.child('owner').val() === auth.uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === data.child('owner').val()) && newData.child('owner').val() === data.child('owner').val()) || ((root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('players').child(root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val()).exists()) && data.child('started').val() === true && newData.child('started').val() === true && newData.child('owner').val() === data.child('owner').val() && ((newData.child('round').val() === data.child('round').val() && newData.child('revealed').val() === true) || (data.child('revealed').val() === true && newData.child('round').val() === data.child('round').val() + 1 && newData.child('revealed').val() === false))) || (data.exists() && data.child('started').val() === false && newData.child('started').val() === false && newData.child('owner').val() === auth.uid && newData.child('round').val() === data.child('round').val() && newData.child('revealed').val() === data.child('revealed').val() && newData.child('revealedAt').val() === data.child('revealedAt').val()))",
           ".validate": "newData.hasChildren(['owner','started','round','revealed','revealedAt']) && newData.child('owner').isString() && newData.child('started').isBoolean() && newData.child('round').isNumber() && newData.child('round').val() >= 0 && newData.child('round').val() <= 8 && newData.child('revealed').isBoolean() && newData.child('revealedAt').isNumber() && (!newData.child('manualOpen').exists() || newData.child('manualOpen').isBoolean())"
         },
         "players": {
@@ -18,34 +18,46 @@
         },
         "answers": {
           "$round": {
-            ".read": "auth != null && (root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('meta').child('owner').val() === auth.uid) && root.child('games').child($room).child('revealed').child($round).val() === true",
+            ".read": "auth != null && ((root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').exists()) || root.child('games').child($room).child('meta').child('owner').val() === auth.uid) && root.child('games').child($room).child('revealed').child($round).val() === true",
             "$uid": {
-              ".read": "auth != null && auth.uid === $uid",
-              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('games').child($room).child('players').child(auth.uid).exists() && root.child('games').child($room).child('meta').child('started').val() === true && (root.child('games').child($room).child('meta').child('round').val() + '') === $round && root.child('games').child($room).child('meta').child('revealed').val() === false",
+              ".read": "auth != null && (auth.uid === $uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === $uid)",
+              ".write": "auth != null && (auth.uid === $uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === $uid) && !data.exists() && root.child('games').child($room).child('players').child($uid).exists() && root.child('games').child($room).child('meta').child('started').val() === true && (root.child('games').child($room).child('meta').child('round').val() + '') === $round && root.child('games').child($room).child('meta').child('revealed').val() === false",
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100 && newData.val() % 1 === 0"
             }
           }
         },
         "ready": {
           "$round": {
-            ".read": "auth != null && (root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('meta').child('owner').val() === auth.uid)",
+            ".read": "auth != null && ((root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').exists()) || root.child('games').child($room).child('meta').child('owner').val() === auth.uid)",
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && !data.exists() && (root.child('games').child($room).child('meta').child('round').val() + '') === $round && root.child('games').child($room).child('answers').child($round).child(auth.uid).exists()",
+              ".write": "auth != null && (auth.uid === $uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === $uid) && !data.exists() && (root.child('games').child($room).child('meta').child('round').val() + '') === $round && root.child('games').child($room).child('answers').child($round).child($uid).exists()",
               ".validate": "newData.val() === true"
             }
           }
         },
         "final": {
-          ".read": "auth != null && (root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('meta').child('owner').val() === auth.uid) && root.child('games').child($room).child('meta').child('round').val() >= 8",
+          ".read": "auth != null && ((root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').exists()) || root.child('games').child($room).child('meta').child('owner').val() === auth.uid) && root.child('games').child($room).child('meta').child('round').val() >= 8",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('games').child($room).child('players').child(auth.uid).exists() && root.child('games').child($room).child('meta').child('round').val() >= 8 && root.child('games').child($room).child('meta').child('revealedAt').val() > 0 && now < root.child('games').child($room).child('meta').child('revealedAt').val() + 80000",
+            ".write": "auth != null && (auth.uid === $uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === $uid) && !data.exists() && root.child('games').child($room).child('players').child($uid).exists() && root.child('games').child($room).child('meta').child('round').val() >= 8 && root.child('games').child($room).child('meta').child('revealedAt').val() > 0 && now < root.child('games').child($room).child('meta').child('revealedAt').val() + 80000",
             ".validate": "newData.val() === 'UTFÄRDEN'"
           }
         },
         "revealed": {
           "$round": {
-            ".write": "auth != null && (root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('meta').child('owner').val() === auth.uid) && root.child('games').child($room).child('meta').child('started').val() === true && (root.child('games').child($room).child('meta').child('round').val() + '') === $round && newData.val() === true",
+            ".write": "auth != null && ((root.child('games').child($room).child('players').child(auth.uid).exists() || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').exists()) || root.child('games').child($room).child('meta').child('owner').val() === auth.uid) && root.child('games').child($room).child('meta').child('started').val() === true && (root.child('games').child($room).child('meta').child('round').val() + '') === $round && newData.val() === true",
             ".validate": "newData.val() === true"
+          }
+        },
+        "reconnectSecret": {
+          ".read": false,
+          ".write": "auth != null && (root.child('games').child($room).child('meta').child('owner').val() === auth.uid || root.child('games').child($room).child('reconnect').child(auth.uid).child('playerId').val() === root.child('games').child($room).child('meta').child('owner').val())",
+          ".validate": "newData.isString() && newData.val().length === 64"
+        },
+        "reconnect": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.hasChildren(['playerId','name','accessProof']) && newData.child('playerId').isString() && newData.child('name').isString() && newData.child('accessProof').isString() && root.child('games').child($room).child('reconnectSecret').val() === newData.child('accessProof').val() && ((newData.child('playerId').val() === root.child('games').child($room).child('meta').child('owner').val() && newData.child('name').val() === 'Luddis') || root.child('games').child($room).child('players').child(newData.child('playerId').val()).child('name').val() === newData.child('name').val())",
+            ".validate": "newData.hasChildren(['playerId','name','accessProof']) && newData.child('playerId').isString() && newData.child('name').isString() && newData.child('accessProof').isString() && newData.child('accessProof').val().length === 64"
           }
         }
       }
